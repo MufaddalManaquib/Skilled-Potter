@@ -1749,3 +1749,38 @@ html[dir=rtl] .wl__x { right: auto; left: 12px; }
   .tile__tag { font-size: 8.5px !important; padding: 3px 6px !important; }
   .grid__head { padding-top: 22px !important; padding-bottom: 18px !important; }
 }
+
+/* ===== v18: one-by-one view as a clean grid, nothing overlaps ===== */
+@media (max-width: 899px) {
+  .mcard__facts { display: none !important; }
+  .mcard__buy { flex-wrap: wrap; row-gap: 10px; }
+  .mcard__buy > div:first-child { min-width: 0; flex: 1 1 140px; }
+  .mcard__btns { flex: none; margin-inline-start: auto; }
+  .mcard__btns .btn { padding-left: 16px; padding-right: 16px; }
+  .shop__stage { top: calc(var(--hdr) + 268px) !important; bottom: calc(232px + var(--safe-b)) !important; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .shop__stage { bottom: calc(220px + var(--safe-b)) !important; } }
+@media (min-width: 900px) {
+  .shop { --colL: calc(5vw + 290px + 28px); }
+  .picker, .plist { left: 5vw !important; width: 290px !important; }
+  .plist { bottom: auto; max-height: calc(100svh - var(--hdr) - 300px); overflow-y: auto; scrollbar-width: none; }
+  .shop__stage { left: var(--colL) !important; right: 4vw !important; top: calc(var(--hdr) + 40px) !important; bottom: 30vh !important; }
+  .mcard { left: var(--colL) !important; right: 4vw !important; width: auto !important; transform: none !important; animation-name: riseY !important; }
+  @keyframes riseY { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  html[dir=rtl] .picker, html[dir=rtl] .plist { left: auto !important; right: 5vw !important; }
+  html[dir=rtl] .shop__stage, html[dir=rtl] .mcard { left: 4vw !important; right: var(--colL) !important; }
+  html[dir=rtl] .shop__head { right: auto; left: 5vw; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .mcard { grid-template-columns: minmax(0, 1fr) auto !important; row-gap: 10px; }
+  .mcard__facts { grid-column: 1 / -1 !important; grid-row: 4 !important; }
+  .mcard__buy { grid-column: 2 !important; grid-row: 1 / span 3 !important; }
+  .mcard h2 { font-size: 36px !important; }
+}
+@media (max-width: 899px) and (max-height: 720px) { .shop__stage { bottom: calc(250px + var(--safe-b)) !important; } }
+@media (min-width: 900px) { .shop__stage { top: calc(var(--hdr) + 80px) !important; } }
+@media (max-width: 899px) {
+  html[dir=rtl] .picker { left: auto !important; right: 12px !important; }
+  html[dir=rtl] .shop__head { right: auto !important; left: 14px !important; text-align: left; }
+  html:not([dir=rtl]) .shop__head { left: auto !important; right: 14px !important; }
+}
