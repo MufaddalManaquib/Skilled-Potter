@@ -23,7 +23,7 @@ function useRoute() {
   const get = () => (window.location.hash.startsWith('#mug-') ? 'mug:' + window.location.hash.slice(5) : window.location.hash.startsWith('#policies') ? 'policies:' + window.location.hash.slice(10) : { '#bag': 'bag', '#pay': 'pay', '#paid': 'paid', '#commission': 'commission' }[window.location.hash] || 'home');
   const [r, setR] = useState(get);
   useEffect(() => {
-    const on = () => { setR(get()); };
+    const on = (e) => { live.prevHash = e && e.oldURL ? (e.oldURL.split('#')[1] || 'home') : null; setR(get()); };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -32,13 +32,12 @@ function useRoute() {
 
 export function go(route) {
   if (route === 'shop') {
-    live.toShop = true;
+    // straight to the shop: the story folds away rather than playing at full speed
     if (!window.location.hash || window.location.hash === '#home') {
-      live.toShop = false;
-      const s = document.getElementById('shop');
-      if (s) window.scrollTo({ top: s.offsetTop, behavior: 'smooth' });
+      if (live.jumpToShop) live.jumpToShop();
       return;
     }
+    live.storyDone = true; live.toShop = true;
     window.location.hash = 'home';
     return;
   }

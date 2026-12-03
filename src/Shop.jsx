@@ -161,8 +161,31 @@ export default function Shop() {
 }
 
 function Wheel({ setView, pending }) {
-  const sec = useRef(), rows = useRef([]);
+  const sec = useRef(), rows = useRef([]), pickEl = useRef();
   const [idx, setIdx] = useState(0);
+  // the category drum turns on its own: browsing it never moves the mug on show
+  const pc = useRef(0), touched = useRef(0), snapT = useRef(0);
+  const [openCat, setOpenCat] = useState(0);
+  useEffect(() => {
+    const el = pickEl.current; if (!el) return;
+    const n = CATEGORIES.length - 1;
+    const nudge = (d) => {
+      touched.current = performance.now();
+      pc.current = Math.max(0, Math.min(n, pc.current + d));
+      clearTimeout(snapT.current);
+      snapT.current = setTimeout(() => { pc.current = Math.round(pc.current); setOpenCat(Math.round(pc.current)); }, 220);
+    };
+    const onWheel = (e) => { e.preventDefault(); e.stopPropagation(); nudge((e.deltaY || e.deltaX) / 240); };
+    let ty = null;
+    const onStart = (e) => { ty = e.touches[0].clientY; };
+    const onMove = (e) => { if (ty == null) return; e.preventDefault(); const y = e.touches[0].clientY; nudge((ty - y) / 46); ty = y; };
+    const onEnd = () => { ty = null; };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    return () => { el.removeEventListener('wheel', onWheel); el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); clearTimeout(snapT.current); };
+  }, []);
   const [prev, setPrev] = useState(null);
   const inBag = useStore((s) => s.bag.find((b) => b.id === SORTED[idx].id)?.qty || 0);
   const [justAdded, setJustAdded] = useState(0);
@@ -179,7 +202,14 @@ function Wheel({ setView, pending }) {
       setIdx((o) => { if (o !== n) setPrev(o); return n; });
       // iPhone-style picker wheel: categories turn on a drum, the chosen one locks into the lens
       const lo = Math.floor(fi), hi = Math.min(SORTED.length - 1, lo + 1), f = fi - lo;
-      const cf = catIndex(lo) + (catIndex(hi) - catIndex(lo)) * Math.min(1, Math.max(0, (f - 0.35) / 0.3));
+      const follow = catIndex(lo) + (catIndex(hi) - catIndex(lo)) * Math.min(1, Math.max(0, (f - 0.35) / 0.3));
+      // follow the page unless the visitor has been turning the drum in the last few seconds
+      if (performance.now() - touched.current > 2500) {
+        pc.current += (follow - pc.current) * 0.25;
+        const oc = Math.round(follow);
+        setOpenCat((o) => (o === oc ? o : oc));
+      }
+      const cf = pc.current;
       rows.current.forEach((el, i) => {
         if (!el) return;
         const d = i - cf;
@@ -195,11 +225,14 @@ function Wheel({ setView, pending }) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // jump straight to a mug: no racing through the ones in between
   const go = (pi) => {
     const r = sec.current.getBoundingClientRect();
     const top = window.scrollY + r.top + (pi / (SORTED.length - 1)) * (r.height - window.innerHeight);
-    window.scrollTo({ top, behavior: 'smooth' });
+    touched.current = 0;
+    window.scrollTo({ top, behavior: 'auto' });
   };
+  const pickCat = (i) => { touched.current = performance.now(); pc.current = i; setOpenCat(i); };
   const add = () => { addToBag(p.id); setJustAdded((n) => n + 1); };
 
   const p = SORTED[idx];
@@ -219,19 +252,25 @@ function Wheel({ setView, pending }) {
           <Toggle view="wheel" setView={setView} />
         </header>
 
-        <div className="picker" aria-label={T('Categories', 'الفئات')}>
+        <div className="picker" ref={pickEl} aria-label={T('Categories', 'الفئات')}>
           <div className="picker__lens" />
           <div className="picker__drum">
             {CATEGORIES.map((c, i) => (
-              <button key={c.id} ref={(el) => (rows.current[i] = el)} className="picker__row" style={{ '--c': c.color }} onClick={() => go(firstOf[c.id])}>
+              <button key={c.id} ref={(el) => (rows.current[i] = el)} className="picker__row" style={{ '--c': c.color }} onClick={() => pickCat(i)} aria-expanded={openCat === i}>
                 <span className="picker__name">{c.name}</span>
                 <span className="picker__count">{counts[c.id]}</span>
               </button>
             ))}
           </div>
-          <div className="dots" key={p.cat}>
-            {inCat.map((x) => <button key={x.id} aria-label={x.name} className={'dot' + (x.id === p.id ? ' on' : '')} onClick={() => go(SORTED.indexOf(x))} />)}
-          </div>
+          <ul className="plist" key={'l' + openCat} style={{ '--c': CATEGORIES[openCat].color }}>
+            {SORTED.filter((x) => x.cat === CATEGORIES[openCat].id).map((x, k) => (
+              <li key={x.id} style={{ '--k': k }}>
+                <button className={x.id === p.id ? 'on' : ''} onClick={() => go(SORTED.indexOf(x))}>
+                  <img src={x.src} alt="" /><span>{x.name}</span>{x.soldOut && <em>{T('gone', 'بيع')}</em>}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <figure className="shop__stage">

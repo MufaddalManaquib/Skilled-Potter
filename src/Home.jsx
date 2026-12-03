@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { createWorld } from './three/world.js';
@@ -14,7 +14,7 @@ import { worldStyle } from './Scene.jsx';
 import clay1 from './photos/clay1.jpg';
 import clay2 from './photos/clay2.jpg';
 import glaze1 from './photos/glaze1.jpg';
-import kilnFoot from './studio/kilnfoot.webp';
+import kilnWide from './studio/kilnwide.webp';
 import stampImg from './studio/stamp.webp';
 import clay3 from './photos/clay3.jpg';
 import fire1 from './photos/fire1.jpg';
@@ -178,7 +178,7 @@ function Story() {
             <h2>{p.t}</h2>
             <p className="kcard__p">{p.p}</p>
             {p.shop ? (
-              <button className="btn btn--primary kcard__go" onClick={() => { const s = document.getElementById('shop'); if (s) window.scrollTo({ top: s.offsetTop, behavior: 'smooth' }); }}>
+              <button className="btn btn--primary kcard__go" onClick={() => live.jumpToShop && live.jumpToShop()}>
                 {T('Choose yours', 'اختر كوبك')} <span aria-hidden>{T('→', '←')}</span>
               </button>
             ) : (
@@ -189,7 +189,7 @@ function Story() {
           </article>
         ))}
       </div>
-      <button className="skip" ref={skip} onClick={() => { const s = document.getElementById('shop'); if (s) { window.scrollTo({ top: s.offsetTop, behavior: 'auto' }); live.T = live.targetT = TL.end + 1; } }}>{T('Skip to the shop', 'انتقل إلى المتجر')} <span aria-hidden>↓</span></button>
+      <button className="skip" ref={skip} onClick={() => live.jumpToShop && live.jumpToShop()}>{T('Skip to the shop', 'انتقل إلى المتجر')} <span aria-hidden>↓</span></button>
       <button className="tostore" aria-label={T('Scroll down to the store', 'انزل إلى المتجر')} ref={toStore} onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>
         <i aria-hidden><svg viewBox="0 0 24 40"><path d="M12 2v32M3 25l9 10 9-10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></i>
       </button>
@@ -200,12 +200,39 @@ function Story() {
 
 export default function Home() {
   const spacer = useRef();
-  const [render3D, setRender3D] = useState(true);
+  const [render3D, setRender3D] = useState(!live.storyDone);
+  // once the shop has been reached, the story folds away so scrolling up stops at the shop
+  const [done, setDone] = useState(!!live.storyDone);
+  const keep = useRef(0);
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('storydone', done);
+    if (done && keep.current >= 0) { window.scrollTo(0, keep.current); keep.current = -1; }
+  }, [done]);
+  useEffect(() => {
+    live.jumpToShop = () => {
+      if (live.storyDone) { window.scrollTo(0, 0); return; }
+      live.storyDone = true; live.T = live.targetT = TL.end + 1; keep.current = 0;
+      setRender3D(false); setDone(true);
+    };
+    live.replayStory = () => { live.storyDone = false; keep.current = -1; setDone(false); setRender3D(true); requestAnimationFrame(() => { window.scrollTo(0, 0); live.T = live.targetT = 0; }); };
+    return () => { live.replayStory = null; live.jumpToShop = null; document.documentElement.classList.remove('storydone'); };
+  }, []);
 
   useEffect(() => {
+    if (done) {
+      document.documentElement.classList.add('navsolid');
+      if (live.toShop) { live.toShop = false; window.scrollTo(0, 0); }
+      else if (live.returnTo != null) { const r = live.returnTo; live.returnTo = null; requestAnimationFrame(() => window.scrollTo(0, r)); }
+      return () => { live.returnTo = window.scrollY; document.documentElement.classList.remove('navsolid'); };
+    }
     let on = true;
     const unit = () => spacer.current.offsetHeight / TL.total;
     const onScroll = () => {
+      const shopTop = spacer.current.offsetHeight;
+      if (window.scrollY >= shopTop - 1) {
+        keep.current = window.scrollY - shopTop; live.storyDone = true; live.T = live.targetT = TL.end + 1;
+        setRender3D(false); setDone(true); return;
+      }
       const T = window.scrollY / unit();
       live.targetT = Math.min(T, TL.end + 0.6);
       const want = window.scrollY < spacer.current.offsetHeight && !(T > TL.clay[0] + 0.4 && T < TL.kiln - 0.45);
@@ -219,12 +246,12 @@ export default function Home() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     document.documentElement.classList.add('snap');
-    return () => { document.documentElement.classList.remove('snap'); live.returnTo = window.scrollY; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
-  }, []);
+    return () => { document.documentElement.classList.remove('snap'); if (!live.storyDone) live.returnTo = window.scrollY; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, [done]);
 
   return (
     <div className="home">
-      <div className="stage" style={{ visibility: render3D ? 'visible' : 'hidden' }}>
+      {!done && <div className="stage" style={{ visibility: render3D ? 'visible' : 'hidden' }}>
         <Canvas
           frameloop={render3D ? 'always' : 'never'}
           shadows
@@ -235,21 +262,20 @@ export default function Home() {
         >
           <World />
         </Canvas>
-      </div>
-      <Story />
+      </div>}
+      {!done && <Story />}
       <Header />
-      <div className="spacer" ref={spacer} style={{ height: `${TL.total * 100}svh` }} aria-hidden>
+      {!done && <div className="spacer" ref={spacer} style={{ height: `${TL.total * 100}svh` }} aria-hidden>
         {/* gentle snap points: the page settles on each mug in the kiln */}
         {KILN_MUGS.map((m, i) => <i key={m.id} className="snap-pt" style={{ top: `${((stationT(i) + 0.12) / TL.total) * 100}%` }} />)}
-      </div>
+      </div>}
       <Shop />
       <footer className="foot foot--kiln2">
-        <div className="kf">
-          <figure className="kf__kiln">
-            <img src={kilnFoot} alt={T('Looking down into a kiln after firing: two Skilled Potter mugs on the kiln floor, one stacked upside down to show the studio stamp on its foot', 'نظرة إلى داخل الفرن بعد الحرق: كوبان من سكيلد بوتر على أرضية الفرن، أحدهما مقلوب ليُظهر ختم الاستوديو على قاعدته')} draggable={false} loading="lazy" />
-            <span className="kf__tag glass-pill">{T('Inside the kiln · cooling from 1280°C', 'داخل الفرن · يبرد من 1280 درجة')}</span>
+        <div className="kw">
+          <figure className="kw__kiln">
+            <img src={kilnWide} alt={T('Inside an electric kiln: Skilled Potter mugs resting on the kiln shelf after firing, one stacked upside down to show the studio stamp on its foot', 'داخل فرن كهربائي: أكواب سكيلد بوتر على رف الفرن بعد الحرق، أحدها مقلوب ليُظهر ختم الاستوديو على قاعدته')} draggable={false} loading="lazy" />
           </figure>
-          <div className="kf__text glass">
+          <div className="kw__text glass">
             <p className="kfoot__k">{T('You are looking into the kiln', 'أنت تنظر إلى داخل الفرن')}</p>
             <p className="foot__word">Skilled Potter</p>
             <p className="foot__line">{T('Turn any of our mugs over and you will find this stamp, pressed into the bare clay before it ever met the fire.', 'اقلب أيّ كوب من أكوابنا وستجد هذا الختم، مضغوطًا في الطين العاري قبل أن يلقى النار.')}</p>
@@ -262,12 +288,12 @@ export default function Home() {
           <p className="foot__thanks">{T('Thank you. We will write when the next firing cools.', 'شكرًا لك. سنكتب إليك حين يبرد الفرن القادم.')}</p>
         </form>
         <div className="foot__cols">
-          <div><h4>{T('Shop', 'المتجر')}</h4><button onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>{T('All mugs', 'كل الأكواب')}</button><button onClick={() => go('commission')}>{T('Commission a mug', 'اطلب كوبًا خاصًا')}</button><button onClick={() => go('bag')}>{T('Gift a mug', 'أهدِ كوبًا')}</button></div>
+          <div><h4>{T('Shop', 'المتجر')}</h4><button onClick={() => go('shop')}>{T('All mugs', 'كل الأكواب')}</button><button onClick={() => go('commission')}>{T('Commission a mug', 'اطلب كوبًا خاصًا')}</button><button onClick={() => go('bag')}>{T('Gift a mug', 'أهدِ كوبًا')}</button></div>
           <div><h4>{T('Studio', 'الاستوديو')}</h4><span>{T('Our makers', 'صنّاعنا')}</span><span>{T('How we fire', 'كيف نحرق الفخار')}</span><span>{T('Journal', 'المدوّنة')}</span></div>
           <div><h4>{T('Help', 'المساعدة')}</h4><button onClick={() => go('policies-delivery')}>{T('Delivery', 'التوصيل')}</button><button onClick={() => go('policies-returns')}>{T('Returns and breakage', 'الإرجاع والكسر')}</button><button onClick={() => go('policies-gifts')}>{T('Gifts', 'الهدايا')}</button><button onClick={() => go('policies-care')}>{T('Caring for your mug', 'العناية بكوبك')}</button><button onClick={() => go('policies')}>{T('All policies', 'كل السياسات')}</button></div>
         </div>
         <div className="foot__base">
-          <p>{T('© 2026 Skilled Potter, Dubai', '© 2026 سكيلد بوتر، دبي')}</p>
+          <p>{T('© 2026 Skilled Potter, Dubai', '© 2026 سكيلد بوتر، دبي')} · <button className="foot__replay" onClick={() => live.replayStory && live.replayStory()}>{T('Watch the story again', 'شاهد الحكاية من جديد')}</button></p>
           <p className="foot__pay" aria-label={T('We accept', 'نقبل')}><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Apple Pay</span><span>QR</span></p>
           <p className="muted">{T('Concept preview. Sample product photography; studio photographs from Pexels.', 'نسخة تجريبية للعرض. صور المنتجات للعرض فقط، وصور الاستوديو من Pexels.')}</p>
         </div>
