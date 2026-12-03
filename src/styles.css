@@ -1703,3 +1703,49 @@ html[dir=rtl] .wl__x { right: auto; left: 12px; }
   .pdx__hint { text-align: center; }
   .pdx__card::before { content: ''; justify-self: center; width: 38px; height: 4px; border-radius: 2px; background: rgba(43,32,26,.18); margin: -6px 0 2px; }
 }
+
+/* v17: frosted bar all the way to the top of the phone, including under the notch */
+.hdr { padding-top: env(safe-area-inset-top, 0px); }
+.hdr::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: var(--ink); }
+.hdr--solid, html.navsolid .hdr { background: rgba(246,240,231,.72) !important; backdrop-filter: blur(22px) saturate(1.6) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6) !important; }
+.catnav { background: rgba(246,240,231,.72) !important; backdrop-filter: blur(22px) saturate(1.6) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6) !important; }
+
+/* v17: compact grid, more mugs on screen, category tiles in place of the big studio photos */
+.grid__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 20px 10px !important; padding: 0 12px !important; }
+@media (min-width: 700px) { .grid__tiles { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 34px 16px !important; padding: 0 4vw !important; } }
+@media (min-width: 1100px) { .grid__tiles { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 40px 20px !important; padding: 0 5vw !important; } }
+.grid__cell--cat { grid-column: 1 / -1; }
+@media (min-width: 700px) { .grid__cell--cat { grid-column: span 2; } }
+.cattile { position: relative; width: 100%; height: 100%; min-height: 150px; display: grid; grid-template-columns: 44% 1fr; align-items: center; gap: 10px; padding: 14px 16px 14px 8px; border: 0; border-radius: 26px; text-align: start; color: var(--ink); overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, #fff8f0), color-mix(in srgb, var(--c) 8%, #fffaf5)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 14px 30px -22px color-mix(in srgb, var(--c) 70%, #000); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.cattile:active { transform: scale(.98); }
+.cattile__pics { position: relative; height: 120px; }
+.cattile__pics img { position: absolute; width: 62%; height: auto; max-height: 92%; object-fit: contain; bottom: 4%; left: calc(var(--j) * 19%); transform: rotate(calc((var(--j) - 1) * 7deg)) translateY(calc(var(--j) * -6%)); filter: drop-shadow(0 10px 10px rgba(0,0,0,.15)); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+.cattile__pics img:nth-child(2) { z-index: 2; width: 66%; }
+.cattile:hover .cattile__pics img { transform: rotate(calc((var(--j) - 1) * 12deg)) translateY(-6%); }
+.cattile__txt { display: grid; gap: 4px; }
+.cattile__k { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.cattile__t { font-family: var(--display); font-size: 22px; line-height: 1.05; }
+.cattile__s { font-size: 12px; line-height: 1.45; color: #5c4d42; }
+.cattile__go { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--c); }
+@media (min-width: 700px) { .cattile { min-height: 100%; padding: 22px 26px 22px 12px; } .cattile__pics { height: 180px; } .cattile__t { font-size: 28px; } .cattile__s { font-size: 13px; } }
+
+/* v17: a full wall of notes on the piece page */
+@media (min-width: 900px) {
+  .notes__row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; overflow: visible; }
+  .notes__row .note { width: auto; }
+}
+/* v17 phone: compact tiles, so two rows of mugs fit on screen */
+@media (max-width: 699px) {
+  .grid__tiles { gap: 14px 8px !important; padding: 0 10px !important; }
+  .tile__imgwrap, .tile__img { aspect-ratio: 1 / 1 !important; }
+  .tile__body { padding-top: 8px !important; gap: 2px !important; }
+  .tile__desc, .tile__size { display: none !important; }
+  .tile__by { font-size: 9px !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile__name { font-size: 16px !important; margin: 0 !important; }
+  .tile__buy { margin-top: 2px !important; }
+  .tile__price { font-size: 17px !important; }
+  .tile__add { width: 34px !important; height: 34px !important; }
+  .tile__tag { font-size: 8.5px !important; padding: 3px 6px !important; }
+  .grid__head { padding-top: 22px !important; padding-bottom: 18px !important; }
+}

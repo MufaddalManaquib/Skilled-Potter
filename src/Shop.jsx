@@ -96,6 +96,27 @@ function Tile({ p }) {
   );
 }
 
+const CAT_LINE = {
+  glaze: ['Where the fire decides the colour. Drips, breaks and speckle, never the same twice.', 'حيث تقرّر النار اللون. قطرات وانكسارات ونقاط، لا تتكرّر أبدًا.'],
+  ocean: ['Waves, shells and sea creatures, carved and glazed by makers who live by the water.', 'أمواج وأصداف وكائنات بحرية، نحتها وطلاها صنّاع يعيشون قرب الماء.'],
+  fruit: ['Oranges, berries and blossoms, painted freehand so every one is a little wobbly.', 'برتقال وتوت وأزهار، مرسومة باليد الحرّة فيأتي كلٌّ منها مائلًا قليلًا.'],
+  character: ['Frogs, octopus and faces that climb the rim. Mugs that make guests smile.', 'ضفادع وأخطبوط ووجوه تتسلّق الحافة. أكواب ترسم الابتسامة على الضيوف.'],
+};
+function CatTile({ c, onPick }) {
+  const pics = SORTED.filter((p) => p.cat === c.id && !p.soldOut).slice(0, 3);
+  return (
+    <button className="cattile" style={{ '--c': c.color, '--t': pics[0] && pics[0].bg }} onClick={() => onPick(c.id)}>
+      <span className="cattile__pics" aria-hidden>{pics.map((p, j) => <img key={p.id} src={p.src} alt="" loading="lazy" style={{ '--j': j }} />)}</span>
+      <span className="cattile__txt">
+        <span className="cattile__k">{T(`${counts[c.id]} pieces`, `${counts[c.id]} قطع`)}</span>
+        <span className="cattile__t">{c.name}</span>
+        <span className="cattile__s">{tt(CAT_LINE[c.id])}</span>
+        <span className="cattile__go">{T('See only these', 'اعرض هذه فقط')} <span aria-hidden>{T('→', '←')}</span></span>
+      </span>
+    </button>
+  );
+}
+
 function Grid({ setView, openAt }) {
   const [cat, setCat] = useState('all');
   const saved = useStore((s) => s.saved);
@@ -105,7 +126,7 @@ function Grid({ setView, openAt }) {
   const pick = (id) => {
     setCat(id);
     const s = document.getElementById('shop');
-    if (s && window.scrollY > s.offsetTop + 200) window.scrollTo({ top: s.offsetTop + 200, behavior: 'smooth' });
+    if (s && window.scrollY > s.offsetTop + 10) window.scrollTo({ top: s.offsetTop, behavior: 'smooth' });
   };
   return (
     <section className="grid" id="shop">
@@ -130,7 +151,7 @@ function Grid({ setView, openAt }) {
           const out = [];
           // a studio photograph after every sixth piece, alternating sides
           const k = Math.floor(i / 6);
-          if (cat !== 'saved' && i % 6 === 2 && k < STORIES.length) out.push(<div className={'grid__cell grid__cell--story' + (k % 2 ? ' r' : '')} style={{ '--i': Math.min(i, 12) }} key={'s' + k}><Story st={STORIES[(k + (cat === 'all' ? 0 : CATEGORIES.findIndex((c) => c.id === cat))) % STORIES.length]} i={k} /></div>);
+          if (cat === 'all' && i % 6 === 2 && k < CATEGORIES.length) out.push(<div className="grid__cell grid__cell--cat" style={{ '--i': Math.min(i, 12) }} key={'c' + k}><CatTile c={CATEGORIES[k]} onPick={pick} /></div>);
           out.push(<div className="grid__cell" style={{ '--i': Math.min(i, 12) }} key={p.id}><Tile p={p} /></div>);
           return out;
         })}

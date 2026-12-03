@@ -30,3 +30,33 @@ export function arrival(emirate = 'Dubai', from = new Date()) {
   return `${DAYS[L()][d.getDay()]} ${d.getDate()} ${MONTHS[L()][d.getMonth()]}`;
 }
 export const vatOf = (total) => Math.round((total * 5) / 105);
+
+// more sample notes so every piece page has a full wall of them
+const N = (q, who, where, when, stars, piece) => ({ q, who, where, when, stars, piece });
+const extra = {
+  glaze: [
+    N(['The speckle looks like a night sky when the coffee is gone.', 'النقاط تبدو كسماء ليلية حين تنتهي القهوة.'], ['Rania B.', 'رانيا ب.'], ['Dubai', 'دبي'], ['Nov 2026', 'نوفمبر 2026'], 5, ['Ash Speckle, piece 6', 'رماد منقّط، القطعة 6']),
+    N(['I compared it with the photo and mine is better. The glaze pooled in the carving.', 'قارنته بالصورة وكوبي أجمل. تجمّع الطلاء داخل النقش.'], ['James W.', 'جيمس و.'], ['Abu Dhabi', 'أبوظبي'], ['Oct 2026', 'أكتوبر 2026'], 5, ['Celadon Ridge, piece 2', 'تلال السيلادون، القطعة 2']),
+    N(['Sits perfectly in two hands. My morning tea has never felt this slow.', 'يستقرّ تمامًا بين يديّ. لم يكن شاي الصباح هادئًا هكذا من قبل.'], ['Fatima A.', 'فاطمة ع.'], ['Al Ain', 'العين'], ['Sep 2026', 'سبتمبر 2026'], 5, ['Rust Break, piece 11', 'انكسار الصدأ، القطعة 11']),
+    N(['Slightly smaller than I imagined, but the colour is unreal.', 'أصغر قليلًا مما تخيّلت، لكن اللون خيالي.'], ['Arjun P.', 'أرجون ب.'], ['Dubai', 'دبي'], ['Aug 2026', 'أغسطس 2026'], 4, ['Tenmoku, piece 4', 'تينموكو، القطعة 4']),
+  ],
+  ocean: [
+    N(['The little starfish survived the delivery perfectly. Wrapped like treasure.', 'نجمة البحر الصغيرة وصلت سليمة تمامًا. مغلّفة ككنز.'], ['Aisha N.', 'عائشة ن.'], ['Dubai', 'دبي'], ['Nov 2026', 'نوفمبر 2026'], 5, ['Seafoam, piece 3', 'زبد البحر، القطعة 3']),
+    N(['Reminds me of the beach in Fujairah every single morning.', 'يذكّرني بشاطئ الفجيرة كل صباح.'], ['Khalid S.', 'خالد س.'], ['Fujairah', 'الفجيرة'], ['Oct 2026', 'أكتوبر 2026'], 5, ['Tidepool, piece 7', 'بركة المدّ، القطعة 7']),
+    N(['Bought it as a gift and kept it. I will order another for my sister.', 'اشتريته هدية واحتفظت به. سأطلب آخر لأختي.'], ['Elena V.', 'إيلينا ف.'], ['Dubai Marina', 'دبي مارينا'], ['Sep 2026', 'سبتمبر 2026'], 5, ['Whale Song, piece 5', 'أغنية الحوت، القطعة 5']),
+    N(['The waves are raised, you can feel them with your thumb.', 'الأمواج بارزة، تشعر بها بإبهامك.'], ['Yusuf M.', 'يوسف م.'], ['Sharjah', 'الشارقة'], ['Aug 2026', 'أغسطس 2026'], 4, ['Shell Stack, piece 9', 'كومة الأصداف، القطعة 9']),
+  ],
+  fruit: [
+    N(['The oranges are painted so loosely, it feels like summer in a cup.', 'البرتقال مرسوم بخفّة، كأنه صيف في كوب.'], ['Mariam J.', 'مريم ج.'], ['Dubai', 'دبي'], ['Nov 2026', 'نوفمبر 2026'], 5, ['Orchard, piece 12', 'البستان، القطعة 12']),
+    N(['Every guest asks where it is from. Now three of my friends have one.', 'كل ضيف يسأل من أين هو. الآن لدى ثلاث من صديقاتي واحد.'], ['Leah G.', 'ليا ج.'], ['Abu Dhabi', 'أبوظبي'], ['Oct 2026', 'أكتوبر 2026'], 5, ['Strawberry, piece 5', 'الفراولة، القطعة 5']),
+    N(['The cactus flower is tiny and perfect. Hand wash only, but worth it.', 'زهرة الصبّار صغيرة ومثالية. غسيل يدوي فقط، لكنه يستحق.'], ['Hamad R.', 'حمد ر.'], ['Dubai', 'دبي'], ['Sep 2026', 'سبتمبر 2026'], 4, ['Cactus Bloom, piece 3', 'زهرة الصبّار، القطعة 3']),
+    N(['Arrived the next morning in the prettiest box. My mum cried.', 'وصل صباح اليوم التالي في أجمل علبة. بكت أمي.'], ['Zainab H.', 'زينب ح.'], ['Ajman', 'عجمان'], ['Aug 2026', 'أغسطس 2026'], 5, ['Coconut, piece 8', 'جوز الهند، القطعة 8']),
+  ],
+  character: [
+    N(['The frog looks right at me while I drink. My kids fight over it.', 'الضفدع ينظر إليّ وأنا أشرب. أطفالي يتشاجرون عليه.'], ['Nadia K.', 'نادية ك.'], ['Dubai', 'دبي'], ['Nov 2026', 'نوفمبر 2026'], 5, ['Tree Frog, piece 6', 'ضفدع الشجر، القطعة 6']),
+    N(['The octopus dots are raised and glossy. Completely charming.', 'نقاط الأخطبوط بارزة ولامعة. ساحر تمامًا.'], ['Ravi D.', 'رافي د.'], ['Sharjah', 'الشارقة'], ['Oct 2026', 'أكتوبر 2026'], 5, ['Dot Octopus, piece 4', 'أخطبوط منقّط، القطعة 4']),
+    N(['It has a face that changes with the light. Sounds silly, it is true.', 'له وجه يتغيّر مع الضوء. يبدو سخيفًا، لكنه صحيح.'], ['Amal T.', 'أمل ت.'], ['Ras Al Khaimah', 'رأس الخيمة'], ['Sep 2026', 'سبتمبر 2026'], 5, ['Bloom Face, piece 2', 'وجه الزهرة، القطعة 2']),
+    N(['The ducks are my desk mascots now. A little heavy, in a good way.', 'البطّ صار تميمة مكتبي. ثقيل قليلًا، بطريقة جميلة.'], ['Tom L.', 'توم ل.'], ['Dubai', 'دبي'], ['Aug 2026', 'أغسطس 2026'], 4, ['Pond Ducks, piece 7', 'بطّ البركة، القطعة 7']),
+  ],
+};
+Object.keys(extra).forEach((k) => { MORE[k] = [...(MORE[k] || []), ...extra[k]]; });

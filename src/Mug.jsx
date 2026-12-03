@@ -103,7 +103,7 @@ export default function Mug({ id }) {
   if (!m) return <div className="bagpage"><Header solid /><main className="bag"><h1 className="bag__title">{T('Not found', 'غير موجود')}</h1><button className="btn btn--primary" onClick={() => go('shop')}>{T('Back to the collection', 'العودة إلى المجموعة')}</button></main></div>;
 
   const siblings = MUGS.filter((x) => x.cat === m.cat && x.id !== m.id && !x.soldOut).slice(0, 4);
-  const notes = [...MUGS.filter((x) => x.cat === m.cat && x.soldOut && NOTES[x.id]).map((x) => ({ ...NOTES[x.id], mug: x })), ...(MORE[m.cat] || [])].slice(0, 3);
+  const notes = [...MUGS.filter((x) => x.cat === m.cat && x.soldOut && NOTES[x.id]).map((x) => ({ ...NOTES[x.id], mug: x })), ...(MORE[m.cat] || [])].slice(0, 6);
   const firstName = m.artist.split(' ')[0];
   const persona = PERSONA[m.id];
   const back = () => {

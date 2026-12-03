@@ -234,6 +234,8 @@ export default function Home() {
         keep.current = window.scrollY - shopTop; live.storyDone = true; live.T = live.targetT = TL.end + 1;
         setRender3D(false); setDone(true); return;
       }
+      // the bar turns to frosted glass as soon as the shop slides up underneath it
+      document.documentElement.classList.toggle('navsolid', window.scrollY > shopTop - window.innerHeight * 0.92);
       const T = window.scrollY / unit();
       live.targetT = Math.min(T, TL.end + 0.6);
       const want = window.scrollY < spacer.current.offsetHeight && !(T > TL.clay[0] + 0.4 && T < TL.kiln - 0.45);
