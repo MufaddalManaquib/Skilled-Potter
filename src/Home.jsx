@@ -14,7 +14,7 @@ import { worldStyle } from './Scene.jsx';
 import clay1 from './photos/clay1.jpg';
 import clay2 from './photos/clay2.jpg';
 import glaze1 from './photos/glaze1.jpg';
-import kilnWide from './studio/kilnwide.webp';
+import kilnDeep from './studio/kilndeep.webp';
 import stampImg from './studio/stamp.webp';
 import clay3 from './photos/clay3.jpg';
 import fire1 from './photos/fire1.jpg';
@@ -270,32 +270,34 @@ export default function Home() {
         {KILN_MUGS.map((m, i) => <i key={m.id} className="snap-pt" style={{ top: `${((stationT(i) + 0.12) / TL.total) * 100}%` }} />)}
       </div>}
       <Shop />
-      <footer className="foot foot--kiln2">
-        <div className="kw">
-          <figure className="kw__kiln">
-            <img src={kilnWide} alt={T('Inside an electric kiln: Skilled Potter mugs resting on the kiln shelf after firing, one stacked upside down to show the studio stamp on its foot', 'داخل فرن كهربائي: أكواب سكيلد بوتر على رف الفرن بعد الحرق، أحدها مقلوب ليُظهر ختم الاستوديو على قاعدته')} draggable={false} loading="lazy" />
-          </figure>
-          <div className="kw__text glass">
+      <footer className="foot foot--kiln3">
+        <figure className="k3__kiln" aria-hidden={false}>
+          <img src={kilnDeep} alt={T('Inside an electric kiln: Skilled Potter mugs resting on the kiln shelf after firing, one stacked upside down to show the studio stamp on its foot', 'داخل فرن كهربائي: أكواب سكيلد بوتر على رف الفرن بعد الحرق، أحدها مقلوب ليُظهر ختم الاستوديو على قاعدته')} draggable={false} loading="lazy" />
+        </figure>
+        <div className="k3__panel glass">
+          <div className="k3__brand">
             <p className="kfoot__k">{T('You are looking into the kiln', 'أنت تنظر إلى داخل الفرن')}</p>
             <p className="foot__word">Skilled Potter</p>
             <p className="foot__line">{T('Turn any of our mugs over and you will find this stamp, pressed into the bare clay before it ever met the fire.', 'اقلب أيّ كوب من أكوابنا وستجد هذا الختم، مضغوطًا في الطين العاري قبل أن يلقى النار.')}</p>
-            <img className="kf__stamp" src={stampImg} alt={T('The Skilled Potter stamp on the foot of a mug', 'ختم سكيلد بوتر على قاعدة كوب')} />
+            <img className="k3__stamp" src={stampImg} alt={T('The Skilled Potter stamp on the foot of a mug', 'ختم سكيلد بوتر على قاعدة كوب')} />
           </div>
-        </div>
-        <form className="foot__news" onSubmit={(e) => { e.preventDefault(); e.currentTarget.classList.add('sent'); }}>
-          <label htmlFor="news">{T('Hear first when a kiln is opened', 'كن أول من يعلم حين يُفتح الفرن')}</label>
-          <div><input id="news" type="email" required placeholder={T('Your email', 'بريدك الإلكتروني')} /><button className="btn btn--primary">{T('Join', 'اشترك')}</button></div>
-          <p className="foot__thanks">{T('Thank you. We will write when the next firing cools.', 'شكرًا لك. سنكتب إليك حين يبرد الفرن القادم.')}</p>
-        </form>
-        <div className="foot__cols">
-          <div><h4>{T('Shop', 'المتجر')}</h4><button onClick={() => go('shop')}>{T('All mugs', 'كل الأكواب')}</button><button onClick={() => go('commission')}>{T('Commission a mug', 'اطلب كوبًا خاصًا')}</button><button onClick={() => go('bag')}>{T('Gift a mug', 'أهدِ كوبًا')}</button></div>
-          <div><h4>{T('Studio', 'الاستوديو')}</h4><span>{T('Our makers', 'صنّاعنا')}</span><span>{T('How we fire', 'كيف نحرق الفخار')}</span><span>{T('Journal', 'المدوّنة')}</span></div>
-          <div><h4>{T('Help', 'المساعدة')}</h4><button onClick={() => go('policies-delivery')}>{T('Delivery', 'التوصيل')}</button><button onClick={() => go('policies-returns')}>{T('Returns and breakage', 'الإرجاع والكسر')}</button><button onClick={() => go('policies-gifts')}>{T('Gifts', 'الهدايا')}</button><button onClick={() => go('policies-care')}>{T('Caring for your mug', 'العناية بكوبك')}</button><button onClick={() => go('policies')}>{T('All policies', 'كل السياسات')}</button></div>
-        </div>
-        <div className="foot__base">
-          <p>{T('© 2026 Skilled Potter, Dubai', '© 2026 سكيلد بوتر، دبي')} · <button className="foot__replay" onClick={() => live.replayStory && live.replayStory()}>{T('Watch the story again', 'شاهد الحكاية من جديد')}</button></p>
-          <p className="foot__pay" aria-label={T('We accept', 'نقبل')}><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Apple Pay</span><span>QR</span></p>
-          <p className="muted">{T('Concept preview. Sample product photography; studio photographs from Pexels.', 'نسخة تجريبية للعرض. صور المنتجات للعرض فقط، وصور الاستوديو من Pexels.')}</p>
+          <div className="k3__side">
+            <form className="foot__news" onSubmit={(e) => { e.preventDefault(); e.currentTarget.classList.add('sent'); }}>
+              <label htmlFor="news">{T('Hear first when a kiln is opened', 'كن أول من يعلم حين يُفتح الفرن')}</label>
+              <div><input id="news" type="email" required placeholder={T('Your email', 'بريدك الإلكتروني')} /><button className="btn btn--primary">{T('Join', 'اشترك')}</button></div>
+              <p className="foot__thanks">{T('Thank you. We will write when the next firing cools.', 'شكرًا لك. سنكتب إليك حين يبرد الفرن القادم.')}</p>
+            </form>
+            <div className="foot__cols">
+              <div><h4>{T('Shop', 'المتجر')}</h4><button onClick={() => go('shop')}>{T('All mugs', 'كل الأكواب')}</button><button onClick={() => go('saved')}>{T('Your wishlist', 'قائمة أمنياتك')}</button><button onClick={() => go('commission')}>{T('Commission a mug', 'اطلب كوبًا خاصًا')}</button><button onClick={() => go('bag')}>{T('Gift a mug', 'أهدِ كوبًا')}</button></div>
+              <div><h4>{T('Studio', 'الاستوديو')}</h4><span>{T('Our makers', 'صنّاعنا')}</span><span>{T('How we fire', 'كيف نحرق الفخار')}</span><span>{T('Journal', 'المدوّنة')}</span><button onClick={() => live.replayStory && live.replayStory()}>{T('Watch the story again', 'شاهد الحكاية من جديد')}</button></div>
+              <div><h4>{T('Help', 'المساعدة')}</h4><button onClick={() => go('policies-delivery')}>{T('Delivery', 'التوصيل')}</button><button onClick={() => go('policies-returns')}>{T('Returns and breakage', 'الإرجاع والكسر')}</button><button onClick={() => go('policies-gifts')}>{T('Gifts', 'الهدايا')}</button><button onClick={() => go('policies-care')}>{T('Caring for your mug', 'العناية بكوبك')}</button><button onClick={() => go('policies')}>{T('All policies', 'كل السياسات')}</button></div>
+            </div>
+          </div>
+          <div className="k3__base">
+            <p>{T('© 2026 Skilled Potter, Dubai', '© 2026 سكيلد بوتر، دبي')}</p>
+            <p className="foot__pay" aria-label={T('We accept', 'نقبل')}><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Apple Pay</span><span>QR</span></p>
+            <p className="k3__note">{T('Concept preview. Sample product photography; studio photographs from Pexels.', 'نسخة تجريبية للعرض. صور المنتجات للعرض فقط، وصور الاستوديو من Pexels.')}</p>
+          </div>
         </div>
       </footer>
     </div>

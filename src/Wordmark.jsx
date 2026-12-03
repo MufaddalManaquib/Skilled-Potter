@@ -49,7 +49,7 @@ export default function Wordmark({ still }) {
           const f = ss(0.6 + k * 0.32, 1.0 + k * 0.32, p);
           flips.current[k].style.transform = `rotateY(${(f * 180).toFixed(1)}deg)`;
           // grow each cell to the mug's width plus a little air, so neighbours never touch
-          const w = widths[k] + (em * 1.02 - widths[k]) * f;
+          const w = widths[k] + (em * (window.innerWidth < 421 ? 0.88 : 1.02) - widths[k]) * f;
           el.style.width = w.toFixed(2) + 'px';
         });
       }

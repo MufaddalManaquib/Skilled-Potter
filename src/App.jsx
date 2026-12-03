@@ -7,6 +7,7 @@ import Commission from './Commission.jsx';
 import Mug from './Mug.jsx';
 import Policies from './Policies.jsx';
 import Search from './Search.jsx';
+import Saved from './Saved.jsx';
 import { useStore, live, set, state } from './store.js';
 import { T, tt, isAr, applyDir } from './i18n.js';
 import { applyCollectionLang } from './collection.js';
@@ -20,7 +21,7 @@ export function setLang(lang) {
 applyCollectionLang(state.lang); applyWalkLang(state.lang); applyDir();
 
 function useRoute() {
-  const get = () => (window.location.hash.startsWith('#mug-') ? 'mug:' + window.location.hash.slice(5) : window.location.hash.startsWith('#policies') ? 'policies:' + window.location.hash.slice(10) : { '#bag': 'bag', '#pay': 'pay', '#paid': 'paid', '#commission': 'commission' }[window.location.hash] || 'home');
+  const get = () => (window.location.hash.startsWith('#mug-') ? 'mug:' + window.location.hash.slice(5) : window.location.hash.startsWith('#policies') ? 'policies:' + window.location.hash.slice(10) : { '#bag': 'bag', '#pay': 'pay', '#paid': 'paid', '#commission': 'commission', '#saved': 'saved' }[window.location.hash] || 'home');
   const [r, setR] = useState(get);
   useEffect(() => {
     const on = (e) => { live.prevHash = e && e.oldURL ? (e.oldURL.split('#')[1] || 'home') : null; setR(get()); };
@@ -53,6 +54,8 @@ function Announce() {
 
 export function Header({ onBag, solid }) {
   const count = useStore((s) => s.bag.reduce((n, b) => n + b.qty, 0));
+  const nSaved = useStore((s) => s.saved.length);
+  const onSaved = window.location.hash === '#saved';
   return (
     <header className={'hdr' + (solid ? ' hdr--solid' : '')}>
       <Announce />
@@ -70,6 +73,10 @@ export function Header({ onBag, solid }) {
         <div className="hdr__right">
         <button className="hdr__search" onClick={() => set({ searchOpen: true })} aria-label={T('Search the collection', 'ابحث في المجموعة')}>
           <svg viewBox="0 0 24 24" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        </button>
+        <button className={'wishbtn' + (onSaved ? ' on' : '')} onClick={() => go('saved')} aria-label={T(`Wishlist, ${nSaved} saved`, `قائمة الأمنيات، ${nSaved} محفوظة`)} aria-current={onSaved ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
+          {nSaved > 0 && <b className="bagbtn__n" key={nSaved}>{nSaved}</b>}
         </button>
         <button className="bagbtn" onClick={onBag || (() => go('bag'))} aria-label={T(`Bag, ${count} items`, `الحقيبة، ${count} قطع`)}>
           <span>{T('Bag', 'الحقيبة')}</span>
@@ -89,6 +96,6 @@ export default function App() {
 function Routes() {
   const route = useRoute();
   useEffect(() => { if (route !== 'home') window.scrollTo(0, 0); document.documentElement.classList.toggle('navsolid', route !== 'home'); }, [route]);
-  const page = route === 'pay' ? <Gateway /> : route === 'paid' ? <Paid /> : route === 'commission' ? <Commission /> : route.startsWith('mug:') ? <Mug id={route.slice(4)} /> : route.startsWith('policies:') ? <Policies section={route.slice(9)} /> : route === 'bag' ? <Bag /> : <Home />;
+  const page = route === 'pay' ? <Gateway /> : route === 'paid' ? <Paid /> : route === 'commission' ? <Commission /> : route.startsWith('mug:') ? <Mug id={route.slice(4)} /> : route.startsWith('policies:') ? <Policies section={route.slice(9)} /> : route === 'bag' ? <Bag /> : route === 'saved' ? <Saved /> : <Home />;
   return <>{page}<Search /></>;
 }
