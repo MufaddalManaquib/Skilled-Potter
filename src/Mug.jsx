@@ -7,6 +7,7 @@ import Creature from './Creature.jsx';
 import { NOTES, MORE, fmtDate, arrival } from './notes.js';
 import { PERSONA } from './personality.js';
 import { T, tt, aed, isAr } from './i18n.js';
+import { swipeSnap } from './swipeSnap.js';
 
 const Stars = ({ n }) => <span className="stars" aria-label={T(`${n} out of 5`, `${n} من 5`)}>{'★★★★★'.slice(0, n)}<i>{'★★★★★'.slice(n)}</i></span>;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -93,7 +94,10 @@ export default function Mug({ id }) {
       setChapter((o) => (o === c ? o : c));
     };
     loop();
-    return () => cancelAnimationFrame(raf);
+    // phone: one swipe brings the next card up; after the last card the page scrolls on to the notes
+    const pts = () => { const el = sec.current; const span = el.offsetHeight - window.innerHeight; return [...ZOOM.map((_, k) => el.offsetTop + (k / (N - 1)) * span), el.offsetTop + span + window.innerHeight * 0.7]; };
+    const off = swipeSnap({ getPoints: pts, active: () => sec.current && window.scrollY < sec.current.offsetTop + sec.current.offsetHeight - window.innerHeight + 2, dur: 620 });
+    return () => { cancelAnimationFrame(raf); off(); };
   }, [id]);
 
   if (!m) return <div className="bagpage"><Header solid /><main className="bag"><h1 className="bag__title">{T('Not found', 'غير موجود')}</h1><button className="btn btn--primary" onClick={() => go('shop')}>{T('Back to the collection', 'العودة إلى المجموعة')}</button></main></div>;

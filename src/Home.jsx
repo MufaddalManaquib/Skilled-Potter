@@ -7,6 +7,7 @@ import { mugById } from './collection.js';
 import { WALK } from './walk.js';
 const KILN_MUGS = WALK;
 import { TL, stationT } from './timeline.js';
+import { swipeSnap, isPhone } from './swipeSnap.js';
 import { Header, go } from './App.jsx';
 import { T, tt } from './i18n.js';
 import Shop from './Shop.jsx';
@@ -245,8 +246,11 @@ export default function Home() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    document.documentElement.classList.add('snap');
-    return () => { document.documentElement.classList.remove('snap'); if (!live.storyDone) live.returnTo = window.scrollY; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+    if (!isPhone()) document.documentElement.classList.add('snap');
+    // phone: every swipe glides to the next beat of the story, then into the shop
+    const BEATS = [0, 1.1, ...CAPS.map((c) => (c.a + c.b) / 2), ...PHOTOS.map((p) => p.s + 0.1), TL.kiln + 0.1, TL.descend, ...Array.from({ length: TL.count }, (_, i) => stationT(i) + 0.12)];
+    const offSwipe = swipeSnap({ getPoints: () => [...BEATS.map((b) => b * unit()), spacer.current.offsetHeight], active: () => window.scrollY < spacer.current.offsetHeight - 2 });
+    return () => { offSwipe(); document.documentElement.classList.remove('snap'); if (!live.storyDone) live.returnTo = window.scrollY; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, [done]);
 
   return (
